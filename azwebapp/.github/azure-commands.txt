@@ -1,0 +1,23 @@
+winget install --exact --id Microsoft.AzureCLI
+az version
+az login
+
+az login --tenant e2c07e57-1cd7-44bb-8aa9-36e67a076782
+
+az account list --output table
+
+
+
+
+az webapp deploy `
+--resource-group rg-springboot-demo `
+--name dinesh-springboot-demo `
+--src-path target\azwebapp-1.0-SNAPSHOT.jar `
+--type jar
+
+
+az webapp troubleshoot status --name dinesh-springboot-demo --resource-group rg-springboot-demo
+
+java -version
+az login
+
