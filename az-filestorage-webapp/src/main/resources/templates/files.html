@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Files</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><main class="card">
+  <header><h1>File browser</h1><form method="post" th:action="@{/logout}"><button>Sign out</button></form></header>
+  <p><a th:href="@{/}">Dashboard</a> · <a th:href="@{/files}">Share root</a></p>
+  <p>Current directory: <strong th:text="${path.isEmpty() ? '/' : path}"></strong></p>
+  <p class="error" th:if="${storageError}" th:text="${storageError}"></p>
+  <p class="error" th:if="${error}" th:text="${error}"></p><p th:if="${notice}" th:text="${notice}"></p>
+  <form method="get" th:action="@{/files}" class="inline">
+    <input type="hidden" name="path" th:value="${path}"><label>Find in this directory <input name="q" th:value="${q}"></label><button>Search</button>
+  </form>
+  <form method="post" enctype="multipart/form-data" th:action="@{/upload}" class="inline">
+    <input type="hidden" name="path" th:value="${path}"><label>Select files <input type="file" name="files" multiple required></label><button>Upload</button>
+  </form>
+  <p class="muted">Uploads receive a unique prefix to prevent overwriting existing files. Maximum: 100 MB per file, 500 MB per request.</p>
+  <table><thead><tr><th>Name</th><th>Type</th><th>Size (bytes)</th><th>Action</th></tr></thead>
+    <tbody><tr th:each="item : ${items}">
+      <td th:text="${item.name}"></td><td th:text="${item.directory ? 'Directory' : 'File'}"></td><td th:text="${item.directory ? '—' : item.fileSize}"></td>
+      <td><a th:if="${item.directory}" th:href="@{/files(path=${path.isEmpty() ? item.name : path + '/' + item.name})}">Open</a>
+      <a th:unless="${item.directory}" th:href="@{/download(path=${path},name=${item.name})}">Download</a></td>
+    </tr></tbody></table>
+  <div id="session-config" th:data-deadline="${deadlineMillis}" th:data-token="${_csrf.token}" th:data-header="${_csrf.headerName}" th:data-activity="@{/activity}" th:data-login="@{/login(expired)}" th:data-logout="@{/logout}"></div>
+  <script th:src="@{/session.js}" defer></script>
+</main></body></html>

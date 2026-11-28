@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><main class="card narrow">
+  <h1>Azure Files</h1><p>Sign in to browse the configured file share.</p>
+  <p class="error" th:if="${param.error}">Login failed. Check your credentials or contact the administrator.</p>
+  <p th:if="${param.logout}">You have signed out.</p><p th:if="${param.expired}">Your session has expired.</p>
+  <form method="post" th:action="@{/login}">
+    <label>Username <input name="username" autocomplete="username" required autofocus></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+</main></body></html>

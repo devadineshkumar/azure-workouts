@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><main class="card">
+  <header><h1>Azure Files dashboard</h1><form method="post" th:action="@{/logout}"><button>Sign out</button></form></header>
+  <p>Signed in as <strong th:text="${username}"></strong></p>
+  <p class="error" th:if="${storageError}" th:text="${storageError}"></p>
+  <dl><dt>Storage account</dt><dd th:text="${account}"></dd><dt>File share</dt><dd th:text="${share}"></dd>
+    <th:block th:if="${used != null}"><dt>Share usage</dt><dd><span th:text="${used}"></span> bytes</dd>
+    <dt>Share quota</dt><dd><span th:text="${quota}"></span> GiB</dd></th:block></dl>
+  <a class="button" th:href="@{/files}">Browse, search, upload and download files</a>
+  <p class="muted">Sessions expire after 10 minutes of inactivity or 15 minutes after sign-in, whichever comes first.</p>
+  <div id="session-config" th:data-deadline="${deadlineMillis}" th:data-token="${_csrf.token}" th:data-header="${_csrf.headerName}" th:data-activity="@{/activity}" th:data-login="@{/login(expired)}" th:data-logout="@{/logout}"></div>
+  <script th:src="@{/session.js}" defer></script>
+</main></body></html>
