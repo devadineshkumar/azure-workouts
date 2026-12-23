@@ -2,3 +2,5 @@
 /.idea/
 *.iml
 *.az-config
+/az-filestorage.log
+/az-filestorage-*.log.gz

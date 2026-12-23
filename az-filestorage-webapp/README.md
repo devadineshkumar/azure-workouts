@@ -55,6 +55,10 @@ mvn spring-boot:run
 
 Open `http://localhost:8080` on the VM. For remote use, terminate TLS at a trusted reverse proxy and set `SERVER_SERVLET_SESSION_COOKIE_SECURE=true` so the session cookie is HTTPS-only. Restrict network access and apply login rate limiting at the proxy; this demo has no built-in lockout. Do not expose plaintext HTTP login on a public network.
 
+## Application logs
+
+Log4j 2 writes logs to the console and to `az-filestorage.log` in the process working directory. In IntelliJ, set the run configuration's **Working directory** to this project directory to keep the log alongside the project. The app appends to the file and rotates it at 10 MB, retaining up to five compressed backups. The service account needs write permission in the working directory; configure an appropriate writable working directory when running on a VM. Logs may contain operational details and should be protected and not committed.
+
 Each successful login creates a new session with a maximum lifetime of 15 minutes. Server-side inactivity expires the session after 10 minutes; the browser sends activity updates during interaction and signs out when idle. Expiry is enforced server-side on the next request even if JavaScript is unavailable. The password itself is reusable, not a one-time password. Signing out uses a CSRF-protected POST.
 
 The browser opens directories and searches names in the current directory, not recursively. Uploads are limited to 100 MB each and 500 MB per request; each uploaded filename receives a UUID prefix to avoid overwriting existing files. If a batch fails, completed files remain and the message reports their count; incomplete files are removed where possible. Downloads are served as attachments. Usage reported by Azure may be delayed or rounded depending on the share/API.
