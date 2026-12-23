@@ -2,6 +2,8 @@
 
 Spring Boot / Java 21 example for browsing an existing Azure file share, searching the current directory, uploading multiple files and downloading files. The dashboard requests share usage and quota from Azure Files. It uses a VM managed identity, not a storage account key.
 
+For a low-cost learning setup, see [Create Azure Files for this project](AZURE-FILES-SETUP.md).
+
 ## Prerequisites
 
 - Java 21, Maven 3.9+, an existing Azure Storage account and file share, and network access to the Azure Files HTTPS endpoint (including private endpoint/DNS configuration if applicable).
@@ -9,18 +11,30 @@ Spring Boot / Java 21 example for browsing an existing Azure file share, searchi
 - Assign the managed identity **Storage File Data Privileged Contributor** at the narrowest practical share scope for file and directory operations. This is a powerful backup-intent role: it bypasses file/directory ACLs and can read, write, delete and change permissions. Anyone who signs into this app receives that identity's access through this app. Allow time for role propagation.
 - The dashboard also calls Get Share Properties and Get Share Stats. These share-level OAuth operations require a recent Azure Files REST API and may require additional share-level permissions beyond file data permissions; if access is denied the dashboard displays an error while the file browser remains available. Consult [Azure Files OAuth authorization](https://learn.microsoft.com/en-us/azure/storage/files/authorize-oauth-rest) and [REST API permissions](https://learn.microsoft.com/en-us/rest/api/storageservices/authorize-with-azure-active-directory).
 
-Example role assignment, using Azure CLI and an existing system-assigned identity:
-
-```bash
-PRINCIPAL_ID=$(az vm show --resource-group "$VM_RG" --name "$VM_NAME" --query identity.principalId -o tsv)
-SCOPE="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$STORAGE_RG/providers/Microsoft.Storage/storageAccounts/$STORAGE_ACCOUNT/fileServices/default/fileshares/$SHARE_NAME"
-az role assignment create --assignee-object-id "$PRINCIPAL_ID" --assignee-principal-type ServicePrincipal \
-  --role "Storage File Data Privileged Contributor" --scope "$SCOPE"
-```
-
 The local login is **not Microsoft Entra sign-in**. It does not identify a user's Entra tenant or give per-user Azure permissions. The managed identity belongs to the VM's tenant; all Azure requests use that identity. For user-specific tenant authorization, the application would need a separate Entra sign-in design.
 
-## Configure and run on the VM
+## Linux environment variables
+
+Copy this block into the Linux shell on the VM and replace the two required values:
+
+```bash
+# Required by the application.
+export AZURE_STORAGE_ACCOUNT="replacewithstorageaccountname"
+export AZURE_STORAGE_SHARE="replace-with-file-share-name"
+
+# Optional: set only if using a user-assigned managed identity.
+# export AZURE_MANAGED_IDENTITY_CLIENT_ID="replace-with-managed-identity-client-id"
+
+# Optional: set only if using a different credentials file.
+# export APP_CREDENTIALS_FILE="/secure/path/password"
+
+# Optional: uncomment only when serving the app over HTTPS.
+# export SERVER_SERVLET_SESSION_COOKIE_SECURE=true
+```
+
+`AZURE_STORAGE_ACCOUNT` is the account name, not its URL. The share must already exist. The app does not use a subscription ID, tenant ID, VM name, storage key, or connection string. It uses the managed identity attached to the VM. Set these variables in the same shell that starts the application; they do not automatically persist across sessions or apply to systemd services.
+
+## Credentials and launch
 
 Create a UTF-8 file named `password` in the home directory of the OS account running the application. Do not commit it. The example values below must be replaced with a unique, strong username and password. Values cannot start or end with whitespace or contain newlines.
 
@@ -29,15 +43,12 @@ username:replace-with-username
 password:replace-with-strong-password
 ```
 
-The file contains plaintext credentials. Restrict its ownership and permissions (`chmod 600 "$HOME/password"` on Linux), protect backups, and rotate it by replacing the file. The application reads it on each login. `APP_CREDENTIALS_FILE` overrides the path. For production, prefer a secret manager and hashed credentials; this file format is intended for a learning example.
+The file contains plaintext credentials. Create it using a private editor, restrict its ownership and permissions (`chmod 600 "$HOME/password"` on Linux, or use your configured file path), protect backups, and rotate it by replacing the file. Do not put the password in an environment variable or shell history. The application reads it on each login. For production, prefer a secret manager and hashed credentials; this file format is intended for a learning example.
 
-Set environment variables and start the application:
+With the exports above still set, change to this project directory and start the application:
 
 ```bash
-export AZURE_STORAGE_ACCOUNT="yourstorageaccount"
-export AZURE_STORAGE_SHARE="your-file-share"
-# Only for a user-assigned managed identity:
-# export AZURE_MANAGED_IDENTITY_CLIENT_ID="client-id"
+cd /path/to/azure-workouts/az-filestorage-webapp
 mvn test
 mvn spring-boot:run
 ```
